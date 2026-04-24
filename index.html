@@ -1,0 +1,1564 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسار البرمجة التنافسية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        kufi: ['Noto Kufi Arabic', 'sans-serif'],
+        mono: ['JetBrains Mono', 'monospace']
+      }
+    }
+  }
+}
+</script>
+  <style>
+html, body { height: 100%; margin: 0; }
+.code-block { direction: ltr; text-align: left; }
+.sidebar-link.active { background: #1e3a5f; color: #60a5fa; border-right: 3px solid #3b82f6; }
+.sidebar-link:hover:not(.active) { background: #1a2d45; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f1c2e; }
+::-webkit-scrollbar-thumb { background: #2a4a6b; border-radius: 3px; }
+.fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.note-box { border-right: 4px solid #f59e0b; background: #1a1c2e; }
+.quiz-box { border-right: 4px solid #10b981; background: #0f2922; }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-[#0b1120] text-gray-200 font-kufi overflow-hidden">
+  <div id="app-wrapper" class="h-full w-full flex flex-col">
+   <!-- Top Bar -->
+   <header class="bg-[#0f1829] border-b border-[#1e3050] px-4 py-3 flex items-center justify-between shrink-0 z-20">
+    <div class="flex items-center gap-3">
+     <button id="menu-toggle" class="lg:hidden p-1.5 rounded-lg hover:bg-[#1a2d45] transition"> <i data-lucide="menu" class="w-5 h-5"></i> </button>
+     <div class="flex items-center gap-2">
+      <span class="text-xl">⚡</span>
+      <h1 id="header-title" class="text-base sm:text-lg font-bold text-blue-400">مسار البرمجة التنافسية</h1>
+     </div>
+    </div>
+    <div class="relative hidden sm:block">
+     <i data-lucide="search" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i> <input id="search-input" type="text" placeholder="ابحث في الدروس..." class="bg-[#1a2d45] border border-[#2a4a6b] rounded-lg pr-10 pl-4 py-1.5 text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:border-blue-500 w-48 md:w-64">
+    </div>
+   </header>
+   <div class="flex flex-1 overflow-hidden">
+    <!-- Sidebar Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div><!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static z-40 top-0 right-0 h-full w-72 bg-[#0f1829] border-l border-[#1e3050] overflow-y-auto shrink-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200">
+     <div class="p-4 lg:pt-4">
+      <div class="lg:hidden flex justify-between items-center mb-4">
+       <span class="font-bold text-blue-400">القائمة</span> <button onclick="toggleSidebar()" class="p-1 hover:bg-[#1a2d45] rounded"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <nav id="sidebar-nav"></nav>
+     </div>
+    </aside><!-- Main Content -->
+    <main id="main-content" class="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8"></main>
+   </div>
+  </div>
+  <script>
+// ============ DATA ============
+const lessons = [
+  { section: "أساسيات C++", icon: "🟢", items: [
+    { id: "hello", title: "Hello World", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🚀 لنبدأ بتشغيل أول برنامج</h2>
+<p>أول خطوة في أي لغة برمجة هي كتابة برنامج يطبع رسالة على الشاشة. في ++C نستخدم <code>cout</code> لطباعة النصوص.</p>
+<p>كل برنامج ++C يبدأ بالدالة <code>main</code> وهي نقطة البداية التي يبدأ منها تنفيذ البرنامج.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📥 الخطوة 1: تثبيت بيئة التطوير</h2>
+<p>أولاً تحتاج إلى <strong>بيئة تطوير متكاملة (IDE)</strong> لكتابة وتشغيل برامجك. سنستخدم <strong>Code::Blocks</strong> (مجاني وسهل الاستخدام).</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">على نظام Windows:</h3>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li>توجّه إلى <a href="https://www.codeblocks.org/downloads/" target="_blank" class="text-blue-400 hover:underline">صفحة تحميل Code::Blocks</a></li>
+  <li>حمّل الملف: <code class="bg-[#0d1117] px-2 py-1 rounded">codeblocks-25.03mingw-setup.exe</code> (يتضمن مترجم MinGW)</li>
+  <li>شغّل ملف التثبيت واترك الخيارات الافتراضية</li>
+</ol>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">على نظام macOS:</h3>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li>ثبّت أدوات التطوير من Apple (توفّر المترجم):
+    <div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm ltr">xcode-select --install</div>
+  </li>
+  <li>حمّل <a href="https://www.codeblocks.org/downloads/" target="_blank" class="text-blue-400 hover:underline">Code::Blocks من الموقع الرسمي</a></li>
+  <li>ثبّته كأي تطبيق على macOS</li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📁 الخطوة 2: إنشاء مشروع جديد</h2>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li>افتح Code::Blocks</li>
+  <li>اختر: <strong>File → New → Project → Console application</strong></li>
+  <li>اختر <strong>C++</strong> ثم اضغط <strong>Next</strong></li>
+  <li>أدخل اسم المشروع: <code>HelloWorld</code></li>
+  <li>اختر مجلداً لحفظ المشروع واضغط <strong>Finish</strong></li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">💻 الخطوة 3: كتابة أول برنامج</h2>
+<p>افتح الملف <code>main.cpp</code> واستبدل محتواه بالبرنامج التالي:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, World!";
+    return 0;
+}`,
+      note: "تأكد من كتابة الفاصلة المنقوطة ; في نهاية كل سطر أمر.",
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">▶️ الخطوة 4: تشغيل البرنامج</h2>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li>اضغط على زر <strong>Build and Run</strong> (الزر الأخضر) أو اضغط <strong>F9</strong></li>
+  <li>يجب أن تظهر النتيجة:
+    <div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">Hello, World!</div>
+  </li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🤔 ما الذي حدث فعلياً؟</h2>
+<p>عند الضغط على <strong>Build</strong>:</p>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li>يستدعي Code::Blocks <strong>المترجم</strong> (MinGW على Windows أو Clang على macOS)</li>
+  <li>يحوّل المترجم الكود إلى ملف تنفيذي (.exe على Windows أو ملف بدون امتداد على macOS)</li>
+  <li>ينفّذ البرنامج ويطبع النتيجة</li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">💡 بيئات تطوير أخرى</h2>
+<p>توجد خيارات أخرى للبرمجة في C++:</p>
+<ul class="list-disc list-inside space-y-2 text-gray-300">
+  <li><strong>CLion</strong> — قوية لكن مدفوعة</li>
+  <li><strong>VS Code</strong> — خفيفة وقابلة للتخصيص</li>
+  <li><strong>Online IDEs</strong> — للبدء السريع (مثل wandbox.org أو replit.com)</li>
+</ul>
+<p class="mt-4 text-sm text-gray-400">في الوقت الحالي، Code::Blocks هي نقطة بداية بسيطة وموثوقة.</p>`,
+      quiz: { q: "ما ناتج الكود التالي؟<br><code>cout << \"Marhaba\";</code>", choices: ["Marhaba", "Hello", "خطأ"], answer: 0 }
+    }},
+    { id: "structure", title: "بنية البرنامج", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🏗️ مكونات البرنامج الأساسية</h2>
+<p>كل برنامج ++C يتكون من عدة أجزاء أساسية:</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">أوامر المترجم القبلي (Preprocessor)</h3>
+<p>تبدأ بـ # مثل <code>#include &lt;iostream&gt;</code>. تُخبر المترجم بإضافة مكتبات أو أدوات قبل ترجمة البرنامج.</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">مساحات الأسماء (Namespaces)</h3>
+<p><code>using namespace std;</code> تتيح لنا كتابة <code>cout</code> بدل <code>std::cout</code>.</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">الدالة main()</h3>
+<p>نقطة البداية التي يبدأ عندها تنفيذ البرنامج. ينفّذ الحاسوب الأوامر داخل { } من الأعلى إلى الأسفل.</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">الأقواس المعقوفة {}</h3>
+<p>تُستخدم لتجميع مجموعة من التعليمات في كتلة واحدة (الدوال، الحلقات، الشروط).</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">الفواصل المنقوطة ;</h3>
+<p>كل أمر ينتهي بفاصلة منقوطة. نسيانها يؤدي إلى خطأ عند الترجمة.</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">أمر الإرجاع return</h3>
+<p><code>return 0;</code> ينهي تنفيذ البرنامج ويُشير إلى أنه انتهى بنجاح.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">💭 التعليقات (Comments)</h2>
+<p>ملاحظات يكتبها المبرمج ويتجاهلها الحاسوب:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300">
+  <li><code>// هذا تعليق بسطر واحد</code></li>
+  <li><code>/* هذا تعليق<br>متعدد الأسطر */</code></li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📐 المسافات البادئة (Indentation)</h2>
+<p>يُفضّل استخدام Tab أو 4 مسافات لتحسين قراءة الكود:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // الكود هنا
+    cout << "Hello, World!";
+    return 0;
+}`,
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">✨ ما الذي يحدث في البرنامج؟</h2>
+<ol class="list-decimal list-inside space-y-2 text-gray-300">
+  <li><code>#include &lt;iostream&gt;</code> — يضيف مكتبة الإدخال/الإخراج</li>
+  <li><code>using namespace std;</code> — يتيح استخدام cout بدون std::</li>
+  <li><code>int main()</code> — نقطة البداية</li>
+  <li><code>cout << "Hello, World!";</code> — طباعة النص</li>
+  <li><code>return 0;</code> — إنهاء البرنامج</li>
+</ol>`,
+      note: "في المسابقات البرمجية، نستخدم غالباً <code>#include &lt;bits/stdc++.h&gt;</code> بدلاً من كتابة كل مكتبة على حدة.",
+      quiz: { q: "ما هي الدالة التي يبدأ منها تنفيذ البرنامج؟", choices: ["start()", "main()", "run()"], answer: 1 }
+    }},
+    { id: "variables", title: "المتغيرات والأنواع", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">💾 ما هي المتغيرات؟</h2>
+<p>المتغيرات هي أماكن في الذاكرة لتخزين البيانات. كل متغير له <strong>نوع</strong> و<strong>اسم</strong>.</p>
+
+<h3 class="text-lg font-bold text-emerald-400 mt-6 mb-2">أنواع البيانات الأساسية:</h3>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">النوع</td>
+    <td class="py-2 text-gray-300">الوصف</td>
+    <td class="py-2 text-amber-400">أمثلة</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">int</td>
+    <td class="py-2 text-gray-300">أعداد صحيحة</td>
+    <td class="py-2 font-mono text-amber-300">3, -7, 2025</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">double</td>
+    <td class="py-2 text-gray-300">أعداد عشرية</td>
+    <td class="py-2 font-mono text-amber-300">3.14, -0.5</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">char</td>
+    <td class="py-2 text-gray-300">حرف واحد</td>
+    <td class="py-2 font-mono text-amber-300">'A', 'z', '?'</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">string</td>
+    <td class="py-2 text-gray-300">نصوص</td>
+    <td class="py-2 font-mono text-amber-300">"Hello"</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">bool</td>
+    <td class="py-2 text-gray-300">صحيح/خطأ</td>
+    <td class="py-2 font-mono text-amber-300">true, false</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">long long</td>
+    <td class="py-2 text-gray-300">أعداد كبيرة جداً</td>
+    <td class="py-2 font-mono text-amber-300">1000000000000</td>
+  </tr>
+</table>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📌 int vs long long</h2>
+<p>النوع <code>int</code> يحفظ أعداداً حتى حوالي 2 مليار (2,147,483,647). عندما تصبح الأعداد أكبر، نستخدم <code>long long</code>:</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔍 float vs double</h2>
+<p>كلاهما للأعداد العشرية، لكن يختلفان في الدقة:</p>
+<ul class="list-disc list-inside space-y-2 text-gray-300">
+  <li><code>float</code> — حوالي 6-7 خانات عشرية</li>
+  <li><code>double</code> — حوالي 15-16 خانة عشرية (يُفضّل استخدامه)</li>
+</ul>`,
+      code: `int age = 15;
+double height = 1.70;
+long long population = 8000000000LL;
+char grade = 'A';
+string name = "Ali";
+bool passed = true;
+
+cout << name << " is " << age << " years old.";`,
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚠️ ملاحظات مهمة</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300">
+  <li>أضف <code>LL</code> عند تعريف أعداد كبيرة: <code>long long x = 1000000000LL;</code></li>
+  <li>أضف <code>f</code> عند استخدام float: <code>float f = 3.14f;</code></li>
+  <li>في المسابقات، استخدم <code>double</code> بدل <code>float</code> لأنه أدق</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📝 تسمية المتغيرات</h2>
+<p><strong>القاعد الأساسية:</strong></p>
+<ul class="list-disc list-inside space-y-2 text-gray-300">
+  <li>✅ استخدم حروف، أرقام، والشرطة السفلية (_)</li>
+  <li>✅ ابدأ بحرف أو شرطة سفلية</li>
+  <li>❌ لا تبدأ برقم</li>
+  <li>❌ لا تستخدم مسافات أو رموز خاصة</li>
+  <li>❌ لا تستخدم كلمات محجوزة (int, for, while...)</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎨 أنماط التسمية</h2>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">النمط</td>
+    <td class="py-2 text-gray-300">مثال</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">snake_case</td>
+    <td class="py-2 font-mono text-amber-300">player_health</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">camelCase</td>
+    <td class="py-2 font-mono text-amber-300">playerHealth</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">PascalCase</td>
+    <td class="py-2 font-mono text-amber-300">PlayerHealth</td>
+  </tr>
+</table>`,
+      note: "C++ تفرّق بين الأحرف الكبيرة والصغيرة، فـ score و Score متغيران مختلفان!",
+      quiz: { q: "أي نوع يستخدم لتخزين أعداد كبيرة جداً؟", choices: ["int", "long long", "double"], answer: 1 }
+    }},
+    { id: "constants", title: "الثوابت (Constants)", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">💾 ما هي الثوابت؟</h2>
+<p>الثوابت هي قيم لا تتغير أثناء تنفيذ البرنامج. نستخدم <code>const</code> لتعريفها.</p>
+<p>تفيد في:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300">
+  <li>حماية القيم المهمة من التغيير غير المقصود</li>
+  <li>جعل الكود أوضح وأسهل قراءة</li>
+  <li>تسهيل التحديث (تعديل في مكان واحد فقط)</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📌 تعريف الثوابت</h2>
+<p>نضيف <code>const</code> قبل نوع البيانات:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">const int DAYS_IN_WEEK = 7;<br>const double GRAVITY = 9.81;<br>const char GRADE = 'A';</div>
+<p class="mt-3 text-sm text-gray-400">⚠️ يجب إعطاء الثابت قيمة عند تعريفه، لا يمكن تركه دون تهيئة.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔢 اللواحق الحرفية (Literal Suffixes)</h2>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">اللاحقة</td>
+    <td class="py-2 text-gray-300">النوع</td>
+    <td class="py-2 text-amber-400">مثال</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">—</td>
+    <td class="py-2 text-gray-300">int</td>
+    <td class="py-2 font-mono text-amber-300">5</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">LL</td>
+    <td class="py-2 text-gray-300">long long</td>
+    <td class="py-2 font-mono text-amber-300">5LL</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">f</td>
+    <td class="py-2 text-gray-300">float</td>
+    <td class="py-2 font-mono text-amber-300">3.14f</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">—</td>
+    <td class="py-2 text-gray-300">double</td>
+    <td class="py-2 font-mono text-amber-300">3.14</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">U</td>
+    <td class="py-2 text-gray-300">unsigned int</td>
+    <td class="py-2 font-mono text-amber-300">5U</td>
+  </tr>
+</table>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ #define (الطريقة القديمة)</h2>
+<p>قبل const، استخدم المبرمجون:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">#define PI 3.14159<br>#define GREETING "Hello"</div>
+<p class="mt-3 text-sm text-gray-400">⚠️ <code>const</code> أفضل وأأمن من #define في C++ الحديثة.</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // متغير عادي (يمكن تغييره)
+    int age = 15;
+    age = 16; // ✓ يعمل
+    
+    // ثابت (لا يمكن تغييره)
+    const double PI = 3.14159;
+    // PI = 3.14;  // ❌ خطأ!
+    
+    // في المسابقات البرمجية
+    const int MOD = 1e9 + 7;
+    const int MAXN = 1e6 + 5;
+    
+    cout << "PI is " << PI << endl;
+    cout << "MOD is " << MOD << endl;
+    
+    return 0;
+}`,
+      note: "في المسابقات البرمجية، <code>1e9+7</code> هو عدد أولي شائع يُستخدم في عمليات mod.",
+      quiz: { q: "هل يمكن تغيير قيمة متغير معرّف بـ const؟", choices: ["نعم", "لا"], answer: 1 }
+    }},
+    { id: "operators", title: "العوامل (Operators)", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🔧 ما هي العوامل؟</h2>
+<p>العوامل تستخدم لإجراء عمليات على المتغيرات (حسابية، منطقية، مقارنة).</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">➕ العوامل الحسابية</h2>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">العامل</td>
+    <td class="py-2 text-gray-300">المعنى</td>
+    <td class="py-2 text-amber-400">مثال</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">+</td>
+    <td class="py-2 text-gray-300">الجمع</td>
+    <td class="py-2 font-mono text-amber-300">5 + 3 = 8</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">-</td>
+    <td class="py-2 text-gray-300">الطرح</td>
+    <td class="py-2 font-mono text-amber-300">5 - 3 = 2</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">*</td>
+    <td class="py-2 text-gray-300">الضرب</td>
+    <td class="py-2 font-mono text-amber-300">5 * 3 = 15</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">/</td>
+    <td class="py-2 text-gray-300">القسمة</td>
+    <td class="py-2 font-mono text-amber-300">6 / 3 = 2</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">%</td>
+    <td class="py-2 text-gray-300">باقي القسمة</td>
+    <td class="py-2 font-mono text-amber-300">7 % 3 = 1</td>
+  </tr>
+</table>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📊 عوامل المقارنة</h2>
+<p>تعيد قيمة منطقية (true أو false):</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>==</code> (يساوي) <strong>مثال:</strong> 5 == 5 ✓</li>
+  <li><code>!=</code> (لا يساوي) <strong>مثال:</strong> 5 != 3 ✓</li>
+  <li><code>&lt;</code> (أصغر من) <strong>مثال:</strong> 3 &lt; 5 ✓</li>
+  <li><code>&gt;</code> (أكبر من) <strong>مثال:</strong> 5 &gt; 3 ✓</li>
+  <li><code>&lt;=</code> (أصغر أو يساوي) <strong>مثال:</strong> 3 &lt;= 5 ✓</li>
+  <li><code>&gt;=</code> (أكبر أو يساوي) <strong>مثال:</strong> 5 &gt;= 5 ✓</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🧠 العوامل المنطقية</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>&&</code> (AND) — صحيح فقط إذا كان كلا الشرطين صحيح</li>
+  <li><code>||</code> (OR) — صحيح إذا كان أحد الشرطين على الأقل صحيح</li>
+  <li><code>!</code> (NOT) — يعكس القيمة (true ↔ false)</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔄 عوامل الزيادة والنقصان</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>++</code> — تزيد القيمة بـ 1</li>
+  <li><code>--</code> — تنقص القيمة بـ 1</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚙️ عوامل الإسناد المركبة</h2>
+<p>اختصار لعمليات يكررها المبرمجون:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>x += 5</code> = <code>x = x + 5</code></li>
+  <li><code>x -= 3</code> = <code>x = x - 3</code></li>
+  <li><code>x *= 2</code> = <code>x = x * 2</code></li>
+  <li><code>x /= 4</code> = <code>x = x / 4</code></li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">❓ العامل الشرطي الثلاثي (?:)</h2>
+<p>اختصار لـ if-else في سطر واحد:</p>`,
+      code: `int x = 10, y = 3;
+
+// عمليات حسابية
+cout << x + y << endl;  // 13
+cout << x % y << endl;  // 1 (باقي القسمة)
+
+// عمليات مقارنة
+bool result = (x > y);  // true
+cout << result << endl;
+
+// عوامل منطقية
+bool a = (5 % 2 == 0);  // false (5 فردي)
+bool b = (3 > 2);       // true
+cout << (a && b) << endl; // false
+cout << (a || b) << endl; // true
+
+// عامل الزيادة
+int counter = 0;
+counter++;
+cout << counter << endl; // 1
+
+// العامل الشرطي الثلاثي
+int max = (x > y ? x : y);
+cout << max << endl; // 10`,
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⏱️ التقييم القصير (Short-Circuit Evaluation)</h2>
+<p>في العامل <code>&&</code>، إذا كان الشرط الأول false، لا يتم تقييم الثاني!</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">bool result = false && expensive_function();<br>// expensive_function() لن تُنفّذ!</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📌 أولوية العوامل (Precedence)</h2>
+<p>ترتيب التنفيذ من الأعلى إلى الأدنى:</p>
+<ol class="list-decimal list-inside space-y-1 text-gray-300 text-sm">
+  <li>العوامل الأحادية: <code>!, ++, --</code></li>
+  <li>الضرب والقسمة: <code>*, /, %</code></li>
+  <li>الجمع والطرح: <code>+, -</code></li>
+  <li>عوامل المقارنة: <code>&lt;, &gt;, <=, >=</code></li>
+  <li>عوامل المساواة: <code>==, !=</code></li>
+  <li>AND منطقي: <code>&&</code></li>
+  <li>OR منطقي: <code>||</code></li>
+  <li>الإسناد: <code>=</code></li>
+</ol>
+
+<p class="mt-4 text-sm text-amber-400">💡 <strong>نصيحة:</strong> استخدم الأقواس () لتوضيح ترتيب العمليات!</p>`,
+      note: "تذكر: = للإسناد، == للمقارنة. الخلط بينهما خطأ شائع جداً!",
+      quiz: { q: "ما ناتج 7 % 3؟", choices: ["2", "1", "3"], answer: 1 }
+    }},
+    { id: "io", title: "الإدخال والإخراج", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">📡 ما هي التيارات (Streams)؟</h2>
+<p>التيارات هي وسيلة لنقل البيانات بين البرنامج والمستخدم:</p>
+<ul class="list-disc list-inside space-y-2 text-gray-300">
+  <li><code>cout</code> — لطباعة البيانات على الشاشة (الإخراج)</li>
+  <li><code>cin</code> — لقراءة بيانات المستخدم (الإدخال)</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📤 الإخراج (cout)</h2>
+<p>نستخدم <code>&lt;&lt;</code> لطباعة البيانات:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>cout << "Hello";</code> — طباعة نص</li>
+  <li><code>cout << x;</code> — طباعة متغير</li>
+  <li><code>cout << x << " " << y;</code> — دمج عدة عناصر</li>
+  <li><code>cout << endl;</code> — النهاية والانتقال إلى سطر جديد</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📥 الإدخال (cin)</h2>
+<p>نستخدم <code>&gt;&gt;</code> لقراءة بيانات المستخدم:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>cin >> x;</code> — قراءة عدد صحيح واحد</li>
+  <li><code>cin >> x >> y;</code> — قراءة عدة متغيرات</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📝 قراءة نصوص كاملة: getline</h2>
+<p><code>cin</code> تتوقف عند المسافة. لقراءة السطر كاملاً نستخدم <code>getline</code>:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">string line;<br>getline(cin, line);</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ الإدخال/الإخراج السريع (Fast I/O)</h2>
+<p>في المسابقات البرمجية، أضف هذين السطرين في بداية الكود لتسريع الأداء:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // الإخراج (Output)
+    cout << "Hello, World!" << endl;
+    
+    int age = 15;
+    double height = 1.70;
+    cout << "Age: " << age << endl;
+    cout << "Height: " << height << endl;
+    
+    // الإدخال (Input)
+    int x, y;
+    cin >> x >> y;
+    cout << "Sum: " << (x + y) << endl;
+    
+    return 0;
+}`,
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🚀 Fast I/O للمسابقات</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">ios_base::sync_with_stdio(false);<br>cin.tie(NULL);</div>
+<p class="mt-3 text-gray-300 text-sm">يفصل ارتباط cin عن cout ويسرّع القراءة عندما تكون البيانات ضخمة (مئات الآلاف من الأرقام).</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 مثال: إدخال عددين وطباعة الأصغر والأكبر</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">int a, b;<br>cin >> a >> b;<br><br>int small = (a < b ? a : b);<br>int large = (a > b ? a : b);<br><br>cout << small << '\\n' << large;</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚠️ ملاحظات مهمة</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li>لا تخلط بين <code>cin</code> و <code>getline</code> في البرنامج نفسه</li>
+  <li>استخدم <code>'\\n'</code> أو <code>endl</code> للانتقال إلى سطر جديد</li>
+  <li>في المسابقات، استخدم Fast I/O دائماً عند وجود بيانات كثيرة</li>
+</ul>`,
+      note: "الفرق بين cin و getline: cin تتوقف عند المسافة، بينما getline تقرأ السطر كاملاً حتى Enter.",
+      quiz: { q: "ما الدالة المستخدمة لقراءة سطر نص كامل؟", choices: ["cin", "getline", "scanf"], answer: 1 }
+    }},
+  ]},
+  { section: "التحكم في البرنامج", icon: "🟡", items: [
+    { id: "statements", title: "العبارات والكتل", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">📝 العبارة البسيطة (Simple Statement)</h2>
+<p>العبارة البسيطة هي أمر واحد في البرنامج ينتهي بفاصلة منقوطة (;).</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">int x = 5;<br>x = x + 2;<br>cout << x;</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🧱 العبارة المركّبة (Compound Statement/Block)</h2>
+<p>مجموعة من العبارات محصورة بين أقواس معقوفة {} تُعامل كعبارة واحدة.</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">{<br>    statement1;<br>    statement2;<br>    statement3;<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔄 التنفيذ الخطي (Sequential Execution)</h2>
+<p>البرنامج يُنفّذ الأوامر من الأعلى إلى الأسفل بالترتيب، لكن يمكن التحكم في المسار بـ:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>if/else</code> — شروط (Conditionals)</li>
+  <li><code>while, for, do-while</code> — حلقات (Loops)</li>
+  <li><code>break, continue</code> — التحكم في الحلقات</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 التحكم في المسار (Flow Control)</h2>
+<p>عبارات التحكم في المسار تسمح للبرنامج بـ:</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li>اتخاذ قرارات وتنفيذ أوامر مختلفة حسب الشروط</li>
+  <li>تكرار جزء من الكود عدة مرات</li>
+  <li>التحكم في عدد التكرارات</li>
+</ul>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // عبارة بسيطة
+    int x = 10;
+    
+    // كتلة مركبة
+    {
+        int y = 5;
+        cout << x + y << endl; // 15
+    }
+    
+    // التنفيذ الخطي مع شروط
+    if (x > 0) {
+        cout << "الرقم موجب\\n";
+    } else {
+        cout << "الرقم سالب\\n";
+    }
+    
+    // التنفيذ الخطي مع حلقات
+    for (int i = 0; i < 3; i++) {
+        cout << i << " ";
+    }
+    
+    return 0;
+}`,
+      note: "العبارات المركبة مهمة للتحكم الدقيق في نطاق المتغيرات (Scope).",
+      quiz: { q: "كم عبارة بسيطة يمكن أن تكون في كتلة {}؟", choices: ["1 فقط", "عدة عبارات", "0 عبارات"], answer: 1 }
+    }},
+    { id: "if", title: "الشرط if", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">❓ ما هي العبارات الشرطية؟</h2>
+<p>نستخدم <code>if</code> لتنفيذ كود معين إذا تحقق شرط ما. يمكن إضافة <code>else if</code> و <code>else</code> لحالات إضافية.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 صيغة if الأساسية</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">if (condition) {<br>    // كود ينفّذ إذا كان الشرط true<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔀 if-else (شرط مع بديل)</h2>
+<p>إذا لم يتحقق الشرط، نفّذ else:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">if (x > 0) {<br>    cout << "موجب";<br>} else {<br>    cout << "سالب";<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔗 else if (شروط متعددة)</h2>
+<p>اختبر عدّة شروط متتالية:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">if (x > 0) {<br>    cout << "موجب";<br>} else if (x < 0) {<br>    cout << "سالب";<br>} else {<br>    cout << "صفر";<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚠️ الأخطاء الشائعة</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li>❌ استخدام = (إسناد) بدل == (مقارنة)</li>
+  <li>❌ نسيان الأقواس {} عند عدّة أوامر</li>
+  <li>✅ استخدم دائماً == للمقارنة</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">✨ الشروط المتداخلة</h2>
+<p>يمكن وضع <code>if</code> داخل <code>if</code> أخرى:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int x = 10;
+    
+    // if بسيط
+    if (x > 0) {
+        cout << "الرقم موجب" << endl;
+    }
+    
+    // if-else
+    if (x % 2 == 0) {
+        cout << "الرقم زوجي" << endl;
+    } else {
+        cout << "الرقم فردي" << endl;
+    }
+    
+    // else if متعددة
+    if (x > 10) {
+        cout << "أكبر من 10" << endl;
+    } else if (x == 10) {
+        cout << "يساوي 10" << endl;
+    } else {
+        cout << "أقل من 10" << endl;
+    }
+    
+    // متداخلة
+    if (x > 0) {
+        if (x > 100) {
+            cout << "كبير جداً" << endl;
+        } else if (x > 50) {
+            cout << "وسط" << endl;
+        } else {
+            cout << "صغير" << endl;
+        }
+    }
+    
+    return 0;
+}`,
+      note: "تأكد من استخدام == للمقارنة وليس = (الإسناد). هذا من أكثر الأخطاء الشائعة!",
+      quiz: { q: "ما ناتج: if (10 > 5) cout << \"Yes\"; عند التنفيذ؟", choices: ["Yes", "No", "خطأ"], answer: 0 }
+    }},
+    { id: "switch", title: "switch والاختيار", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🎯 متى نستخدم switch؟</h2>
+<p><code>switch</code> تُستخدم عندما نريد اختيار من عدّة حالات محددة مسبقاً (بدل عدّة <code>if-else</code>).</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 صيغة switch</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm leading-relaxed">switch (expression) {<br>    case value1:<br>        // الكود هنا<br>        break;<br>    case value2:<br>        // الكود هنا<br>        break;<br>    default:<br>        // الحالة الافتراضية<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ مثال عملي</h2>
+<p>اطلب من المستخدم اختيار يوم الأسبوع برقم (1-7) واطبع الاسم:</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">💡 نصائح مهمة</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>break;</code> تُنهي الحالة (إذا نسيتها، ستستمر لأسفل — Fall-through)</li>
+  <li><code>default:</code> اختيارية وتعامل مع الحالات غير المتوقعة</li>
+  <li>استخدم switch مع int أو char أو string</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔄 Fall-through (الحالات المتتالية)</h2>
+<p>أحياناً تريد نفس الكود لعدّة حالات:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    int day = 3;
+    
+    switch(day) {
+        case 1:
+            cout << "السبت" << endl;
+            break;
+        case 2:
+            cout << "الأحد" << endl;
+            break;
+        case 3:
+            cout << "الاثنين" << endl;
+            break;
+        case 4:
+            cout << "الثلاثاء" << endl;
+            break;
+        case 5:
+            cout << "الأربعاء" << endl;
+            break;
+        case 6:
+            cout << "الخميس" << endl;
+            break;
+        case 7:
+            cout << "الجمعة" << endl;
+            break;
+        default:
+            cout << "رقم يوم غير صحيح!" << endl;
+    }
+    
+    // مثال مع Fall-through
+    int grade = 'A';
+    switch(grade) {
+        case 'A':
+        case 'B':
+            cout << "ممتاز" << endl;
+            break;
+        case 'C':
+            cout << "جيد" << endl;
+            break;
+        default:
+            cout << "ضعيف" << endl;
+    }
+    
+    return 0;
+}`,
+      note: "في المسابقات، استخدم if-else إذا كانت الحالات معقدة. switch أفضل للحالات البسيطة المحددة.",
+      quiz: { q: "ماذا يحدث إذا نسيت break في switch؟", choices: ["يتوقف البرنامج", "يستمر إلى الحالة التالية", "خطأ"], answer: 1 }
+    }},
+    { id: "while", title: "حلقة while", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🔁 ما هي الحلقات؟</h2>
+<p>الحلقات تكرر جزء من الكود طالما شرط معين صحيح.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 صيغة while</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">while (condition) {<br>    // الكود يتكرر طالما condition صحيح<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ كيف تعمل؟</h2>
+<ol class="list-decimal list-inside space-y-2 text-gray-300 text-sm">
+  <li>اختبر الشرط: هل هو true؟</li>
+  <li>إذا true: نفّذ الكود داخل { }</li>
+  <li>عد للخطوة 1</li>
+  <li>إذا false: اخرج من الحلقة</li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚠️ الحلقات اللانهائية</h2>
+<p>احذر! إذا لم يصبح الشرط false أبداً، البرنامج سيتوقف:</p>
+<div class="bg-red-900/20 border border-red-500/30 rounded-lg p-3 mt-2 font-mono text-red-300 text-sm">while (1) { cout << "أنا في حلقة لانهائية"; }</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 حالات استخدام while</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li>عندما لا نعرف عدد التكرارات مسبقاً</li>
+  <li>قراءة البيانات من المستخدم حتى يدخل قيمة معينة</li>
+  <li>محاكاة العمليات المستمرة</li>
+</ul>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // مثال 1: طباعة 1 إلى 5
+    int i = 1;
+    while (i <= 5) {
+        cout << i << " ";
+        i++;
+    }
+    cout << endl; // الناتج: 1 2 3 4 5
+    
+    // مثال 2: قراءة الأرقام حتى 0
+    int n;
+    int sum = 0;
+    while (n != 0) {
+        cin >> n;
+        sum += n;
+    }
+    cout << "المجموع: " << sum << endl;
+    
+    // مثال 3: حساب مجموع
+    int x = 1;
+    int total = 0;
+    while (x <= 10) {
+        total += x;
+        x++;
+    }
+    cout << "المجموع من 1 إلى 10: " << total << endl;
+    
+    return 0;
+}`,
+      note: "تأكد دائماً أن الشرط سيصبح false في مرحلة ما، وإلا ستدخل حلقة لانهائية!",
+      quiz: { q: "كم مرة ستتكرر الحلقة: while(i<3) مع i=0؟", choices: ["2", "3", "4"], answer: 0 }
+    }},
+    { id: "for", title: "حلقة for", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🚀 الحلقة الأقوى في البرمجة</h2>
+<p><code>for</code> هي الأكثر استخداماً في المسابقات. تجمع التهيئة والشرط والتحديث في سطر واحد منظم.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 صيغة for</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">for (int i = 0; i < 10; i++) {<br>    // الكود هنا<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔍 شرح الأجزاء</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li><code>int i = 0</code> — التهيئة (تنفّذ مرة واحدة)</li>
+  <li><code>i < 10</code> — الشرط (يُفحص قبل كل تكرار)</li>
+  <li><code>i++</code> — التحديث (يحدث بعد كل تكرار)</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ مثال مع الخطوات</h2>
+<ol class="list-decimal list-inside space-y-2 text-gray-300 text-sm">
+  <li>i = 0 (التهيئة)</li>
+  <li>هل i < 10؟ نعم → نفّذ الكود</li>
+  <li>i++ (تصبح i = 1)</li>
+  <li>هل i < 10؟ نعم → نفّذ الكود</li>
+  <li>... التكرار حتى i = 10</li>
+  <li>هل i < 10؟ لا → اخرج</li>
+</ol>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔄 Enhanced for (Range-based)</h2>
+<p>صيغة مبسطة للتكرار على العناصر:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">for (int x : arr) {<br>    cout << x << " ";<br>}</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🧵 الحلقات المتداخلة</h2>
+<p>حلقة داخل حلقة:</p>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // مثال 1: طباعة 1 إلى 10
+    for (int i = 1; i <= 10; i++) {
+        cout << i << " ";
+    }
+    cout << endl; // الناتج: 1 2 3 4 5 6 7 8 9 10
+    
+    // مثال 2: مجموع الأعداد
+    int sum = 0;
+    for (int i = 1; i <= 100; i++) {
+        sum += i;
+    }
+    cout << "المجموع: " << sum << endl; // 5050
+    
+    // مثال 3: جدول الضرب
+    for (int i = 1; i <= 10; i++) {
+        for (int j = 1; j <= 10; j++) {
+            cout << i * j << "\t";
+        }
+        cout << endl;
+    }
+    
+    // مثال 4: Enhanced for loop
+    int arr[] = {10, 20, 30, 40, 50};
+    for (int x : arr) {
+        cout << x << " ";
+    }
+    
+    // مثال 5: العد العكسي
+    for (int i = 10; i >= 1; i--) {
+        cout << i << " ";
+    }
+    
+    return 0;
+}`,
+      note: "في المسابقات، ابدأ العد من 0 أو 1 حسب طبيعة المسألة. الفهرسة غالباً تبدأ من 0.",
+      quiz: { q: "ما ناتج: for(int i=0;i<3;i++) cout<<i; ؟", choices: ["123", "012", "0123"], answer: 1 }
+    }},
+    { id: "dowhile", title: "حلقة do-while", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🔁 الفرق عن while</h2>
+<p><code>do-while</code> تنفّذ الكود أولاً ثم تختبر الشرط. عكس <code>while</code> التي تختبر أولاً.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 صيغة do-while</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">do {<br>    // الكود ينفّذ مرة واحدة على الأقل<br>} while (condition);</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">💡 الفرق</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li><code>while</code> — تختبر الشرط أولاً، قد لا تنفّذ الكود</li>
+  <li><code>do-while</code> — تنفّذ الكود مرة واحدة قبل الاختبار</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 حالات الاستخدام</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li>قوائم البرنامج التفاعلية</li>
+  <li>حيث تريد تنفيذ الكود مرة واحدة على الأقل</li>
+  <li>نادراً في البرمجة التنافسية</li>
+</ul>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // مثال 1: قائمة تفاعلية
+    int choice;
+    do {
+        cout << "1. إضافة\\n2. حذف\\n3. خروج\\n";
+        cout << "اختر: ";
+        cin >> choice;
+        
+        if (choice == 1) cout << "إضافة...\\n";
+        else if (choice == 2) cout << "حذف...\\n";
+    } while (choice != 3);
+    
+    // مثال 2: طباعة من 1 إلى 5
+    int i = 1;
+    do {
+        cout << i << " ";
+        i++;
+    } while (i <= 5);
+    
+    // مثال 3: الفرق مع while
+    int x = 10;
+    while (x < 5) {
+        cout << x; // لن ينفّذ لأن x ليس < 5
+    }
+    
+    int y = 10;
+    do {
+        cout << y; // سينفّذ مرة واحدة
+    } while (y < 5);
+    
+    return 0;
+}`,
+      note: "لا تنسَ الفاصلة المنقوطة ; بعد while في do-while! هذا من الأخطاء الشائعة.",
+      quiz: { q: "هل do-while تنفّذ الكود إذا كان الشرط خطأ من البداية؟", choices: ["نعم مرة واحدة", "لا"], answer: 0 }
+    }},
+    { id: "break-continue", title: "break و continue", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🛑 أمر break</h2>
+<p><code>break</code> توقف الحلقة فوراً وتخرج منها.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⏭️ أمر continue</h2>
+<p><code>continue</code> تتجاوز بقية الكود في التكرار الحالي وتنتقل للتكرار التالي.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📊 مقارنة</h2>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">الأمر</td>
+    <td class="py-2 text-gray-300">الفعل</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">break</td>
+    <td class="py-2 text-gray-300">توقف الحلقة وخرج</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">continue</td>
+    <td class="py-2 text-gray-300">تخطي الكود المتبقي وانتقل للتكرار التالي</td>
+  </tr>
+</table>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 حالات الاستخدام</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li><code>break</code> — عند الوصول لشرط معين وإنهاء البحث</li>
+  <li><code>continue</code> — لتخطي حالات معينة</li>
+</ul>`,
+      code: `#include <iostream>
+using namespace std;
+
+int main() {
+    // مثال 1: break
+    cout << "مثال break:\\n";
+    for (int i = 1; i <= 10; i++) {
+        if (i == 5) {
+            cout << "وصلنا إلى 5، نوقف البحث!\\n";
+            break;
+        }
+        cout << i << " ";
+    }
+    cout << endl;
+    
+    // مثال 2: continue
+    cout << "\\nمثال continue (أعداد زوجية فقط):\\n";
+    for (int i = 1; i <= 10; i++) {
+        if (i % 2 != 0) {
+            continue; // تخطي الأعداد الفردية
+        }
+        cout << i << " ";
+    }
+    cout << endl;
+    
+    // مثال 3: البحث عن رقم
+    cout << "\\nالبحث عن الرقم 7:\\n";
+    int arr[] = {2, 4, 7, 9, 1};
+    for (int i = 0; i < 5; i++) {
+        if (arr[i] == 7) {
+            cout << "وجدنا 7 في الموقع " << i << endl;
+            break;
+        }
+    }
+    
+    return 0;
+}`,
+      note: "استخدم break و continue بحذر — قد تجعل الكود صعب الفهم إذا استخدمت كثيراً.",
+      quiz: { q: "ما الفرق بين break و continue؟", choices: ["نفس الشيء", "break توقف الحلقة، continue تخطي التكرار", "continue أقوى"], answer: 1 }
+    }}
+  ]},
+  { section: "مفاهيم متقدمة", icon: "🔵", items: [
+    { id: "functions", title: "الدوال", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🔧 ما هي الدالة؟</h2>
+<p>الدالة مجموعة من الأوامر مجمعة تحت اسم واحد. تُستخدم لتنظيم الكود وتجنب التكرار.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 أجزاء الدالة</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><strong>نوع الإرجاع:</strong> النوع الذي ترجعه الدالة (int, void, bool...)</li>
+  <li><strong>اسم الدالة:</strong> الاسم المستخدم لاستدعاء الدالة</li>
+  <li><strong>المعاملات:</strong> القيم التي تستقبلها الدالة</li>
+  <li><strong>الجسم:</strong> الأوامر داخل الدالة</li>
+</ul>`,
+      code: `#include <bits/stdc++.h>
+using namespace std;
+
+// دالة بسيطة
+void greet() {
+    cout << "Hello!\\n";
+}
+
+// دالة بمعاملات
+int add(int a, int b) {
+    return a + b;
+}
+
+// دالة لفحص العدد الأولي
+bool isPrime(int n) {
+    if (n < 2) return false;
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) return false;
+    }
+    return true;
+}
+
+int main() {
+    greet();
+    cout << add(5, 3) << endl;    // 8
+    cout << isPrime(7) << endl;   // 1 (true)
+    cout << isPrime(4) << endl;   // 0 (false)
+    
+    return 0;
+}`,
+      note: "فحص العدد الأولي من أهم الدوال في المسابقات. لاحظ أننا نفحص حتى √n فقط.",
+      quiz: { q: "ما ناتج isPrime(4)؟", choices: ["true", "false"], answer: 1 }
+    }},
+    { id: "scope", title: "نطاق المتغيرات", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🏠 ما هو النطاق (Scope)؟</h2>
+<p>النطاق هو الجزء من البرنامج حيث يمكن استخدام المتغير. يُحدد النطاق بالأقواس المعقوفة {}.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🌍 متغير عام (Global)</h2>
+<p>معرّف خارج أي دالة. يمكن استخدامه في أي مكان بعد تعريفه.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🏘️ متغير محلي (Local)</h2>
+<p>معرّف داخل دالة أو كتلة. يمكن استخدامه فقط داخل تلك الدالة أو الكتلة.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚠️ قاعدة مهمة</h2>
+<p>متغير معرّف داخل نطاق ضيق يخفي متغير خارجي بنفس الاسم.</p>`,
+      code: `#include <bits/stdc++.h>
+using namespace std;
+
+// متغير عام
+int globalVar = 100;
+
+void printVars() {
+    // متغير محلي
+    int localVar = 50;
+    
+    cout << "Global: " << globalVar << endl;
+    cout << "Local: " << localVar << endl;
+}
+
+int main() {
+    int x = 10;
+    
+    // كتلة 1
+    {
+        int y = 20;
+        cout << x << " " << y << endl; // يعمل
+    }
+    
+    // كتلة 2
+    {
+        // cout << y << endl; // خطأ! y غير معرفة هنا
+    }
+    
+    printVars();
+    
+    return 0;
+}`,
+      note: "في المسابقات، تُعرّف المصفوفات الكبيرة كمتغيرات عامة لتجنب تجاوز حجم Stack (الذاكرة المؤقتة).",
+      quiz: { q: "أين يمكن استخدام متغير عام؟", choices: ["في دالة واحدة فقط", "في أي مكان في البرنامج"], answer: 1 }
+    }},
+    { id: "arrays", title: "المصفوفات", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">📊 ما هي المصفوفة؟</h2>
+<p>المصفوفة تخزن مجموعة عناصر من نفس النوع في مواقع متتالية بالذاكرة. الفهرسة تبدأ من 0.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 تعريف وتهيئة</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">int arr[5] = {10, 20, 30, 40, 50};</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔢 المصفوفات متعددة الأبعاد</h2>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">int matrix[3][4]; // مصفوفة 3×4</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 تهيئة سريعة</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>int arr[1000] = {};</code> — جميع العناصر = 0</li>
+  <li><code>int arr[n];</code> — مصفوفة بحجم متغير</li>
+</ul>`,
+      code: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    // مصفوفة أحادية البعد
+    int arr[5] = {10, 20, 30, 40, 50};
+    
+    // التكرار والطباعة
+    for (int i = 0; i < 5; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << endl;
+    
+    // حساب المجموع
+    int sum = 0;
+    for (int i = 0; i < 5; i++) {
+        sum += arr[i];
+    }
+    cout << "المجموع: " << sum << endl;
+    
+    // مصفوفة ثنائية الأبعاد
+    int matrix[2][3] = {{1, 2, 3}, {4, 5, 6}};
+    
+    // التكرار على مصفوفة 2D
+    for (int i = 0; i < 2; i++) {
+        for (int j = 0; j < 3; j++) {
+            cout << matrix[i][j] << " ";
+        }
+        cout << endl;
+    }
+    
+    return 0;
+}`,
+      note: "الفهرسة تبدأ من 0. أي أن أول عنصر هو arr[0] وليس arr[1].",
+      quiz: { q: "ما قيمة arr[2]؟", choices: ["20", "30", "10"], answer: 1 }
+    }},
+    { id: "vector", title: "vector", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🧵 ما هو vector؟</h2>
+<p><code>vector</code> هو مصفوفة ديناميكية حجمها يتغير تلقائياً. في C++، المصفوفات العادية لها حجم ثابت، لكن <code>vector</code> يمكنه أن ينمو أو يتقلص عند إضافة أو إزالة عناصر.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 تعريف vector</h2>
+<p>يجب أن تشمل مكتبة <code>&lt;vector&gt;</code> أولاً:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">#include &lt;vector&gt;<br>vector&lt;int&gt; v;</div>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔧 تهيئة vector</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>vector&lt;int&gt; v;</code> — فارغ</li>
+  <li><code>vector&lt;int&gt; v(5);</code> — 5 عناصر قيمتها 0</li>
+  <li><code>vector&lt;int&gt; v(5, 10);</code> — 5 عناصر قيمة كل واحدة 10</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔨 العمليات الأساسية</h2>
+<table class="w-full mt-3 text-sm">
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 text-blue-400 font-bold">الدالة</td>
+    <td class="py-2 text-gray-300">الوصف</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">v.push_back(x)</td>
+    <td class="py-2 text-gray-300">إضافة عنصر في النهاية</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">v.pop_back()</td>
+    <td class="py-2 text-gray-300">حذف آخر عنصر</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">v.size()</td>
+    <td class="py-2 text-gray-300">عدد العناصر</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">v.clear()</td>
+    <td class="py-2 text-gray-300">حذف جميع العناصر</td>
+  </tr>
+  <tr class="border-b border-[#2a4a6b]">
+    <td class="py-2 font-mono text-green-300">v.resize(n)</td>
+    <td class="py-2 text-gray-300">تغيير الحجم إلى n</td>
+  </tr>
+  <tr>
+    <td class="py-2 font-mono text-green-300">v[i]</td>
+    <td class="py-2 text-gray-300">الوصول للعنصر بالفهرس</td>
+  </tr>
+</table>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">⚡ مثال عملي</h2>
+<p>برنامج يوضح العمليات الأساسية:</p>`,
+      code: `#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    // تعريف vector بحجم 3، كل عناصره 5
+    vector<int> v(3, 5);
+    // v = {5, 5, 5}
+    
+    v.pop_back();          // حذف آخر عنصر: v = {5, 5}
+    v.push_back(2);        // إضافة 2: v = {5, 5, 2}
+    v.push_back(1);        // إضافة 1: v = {5, 5, 2, 1}
+    
+    cout << v.size() << endl; // طباعة الحجم: 4
+    
+    // طباعة جميع العناصر
+    for (int i = 0; i < v.size(); i++) {
+        cout << v[i] << ' '; // 5 5 2 1
+    }
+    cout << endl;
+    
+    // طريقة مختصرة (Enhanced for)
+    for (int x : v) {
+        cout << x << ' ';
+    }
+    
+    return 0;
+}`,
+      body2: `<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📊 Capacity vs Size</h2>
+<p>vector يخصص أكثر من اللازم من الذاكرة من الناحية الداخلية (لتحسين الأداء):</p>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>v.size()</code> — عدد العناصر الفعلي</li>
+  <li><code>v.capacity()</code> — حجم الذاكرة المخصصة</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 حالات استخدام vector</h2>
+<ul class="list-disc list-inside space-y-2 text-gray-300 text-sm">
+  <li>عندما لا تعرف عدد العناصر مسبقاً</li>
+  <li>قراءة عدد غير معروف من الأرقام من المستخدم</li>
+  <li>تخزين النتائج الديناميكية</li>
+  <li>محاكاة قوائم الانتظار أو الأكوام</li>
+</ul>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🔄 Vector متعدد الأبعاد</h2>
+<p>يمكن إنشاء مصفوفة 2D باستخدام vector من vectors:</p>
+<div class="bg-[#0d1117] rounded-lg p-3 mt-2 font-mono text-green-300 text-sm">vector&lt;vector&lt;int&gt;&gt; matrix(3, vector&lt;int&gt;(4, 0));<br>// مصفوفة 3×4 كل عناصرها 0</div>`,
+      note: "في المسابقات، vector هو الخيار الأول عندما تحتاج لمصفوفة ديناميكية. أسرع من إعادة تخصيص الذاكرة يدوياً.",
+      quiz: { q: "ما الفرق بين size() و capacity()؟", choices: ["نفس الشيء", "size هو عدد العناصر الفعلي، capacity الذاكرة المخصصة", "capacity أصغر"], answer: 1 }
+    }},
+    { id: "strings", title: "النصوص (strings)", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">📝 ما هي النصوص؟</h2>
+<p>النص (string) هو سلسلة من الأحرف. في C++ نستخدم نوع البيانات <code>string</code> من مكتبة <code>&lt;string&gt;</code>.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 العمليات على النصوص</h2>
+<ul class="list-disc list-inside space-y-1 text-gray-300 text-sm">
+  <li><code>length()</code> أو <code>size()</code> — طول النص</li>
+  <li><code>substr(pos, len)</code> — استخراج جزء من النص</li>
+  <li><code>find(str)</code> — البحث عن نص داخل نص</li>
+  <li><code>+</code> — دمج نصين</li>
+</ul>`,
+      code: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "Hello World";
+    
+    // طول النص
+    cout << "الطول: " << s.length() << endl;
+    
+    // الوصول للحرف
+    cout << "الحرف الأول: " << s[0] << endl;
+    
+    // استخراج جزء
+    string sub = s.substr(0, 5); // "Hello"
+    cout << sub << endl;
+    
+    // البحث
+    int pos = s.find("World");
+    cout << "موقع World: " << pos << endl;
+    
+    // دمج نصين
+    string full = s + "!";
+    cout << full << endl;
+    
+    return 0;
+}`,
+      note: "النصوص تُفهرس من 0 مثل المصفوفات. الحرف الأول هو s[0].",
+      quiz: { q: "ما ناتج s.length() للنص \"Hi\"؟", choices: ["1", "2", "3"], answer: 1 }
+    }},
+    { id: "recursion", title: "الدوال العودية", content: {
+      body: `<h2 class="text-xl font-bold text-blue-400 mt-6 mb-3">🔄 ما هي الدوال العودية؟</h2>
+<p>دالة عودية هي دالة تستدعي نفسها. تحتاج دائماً إلى <strong>شرط إيقاف</strong> (base case) لتجنب الحلقة اللانهائية.</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">📋 مثال: حساب المضروب</h2>
+<p>n! = n × (n-1)!</p>
+
+<h2 class="text-xl font-bold text-blue-400 mt-8 mb-3">🎯 شروط الدوال العودية</h2>
+<ol class="list-decimal list-inside space-y-1 text-gray-300 text-sm">
+  <li><strong>شرط الإيقاف (Base Case):</strong> حالة توقف الاستدعاء الذاتي</li>
+  <li><strong>الاستدعاء الذاتي:</strong> استدعاء الدالة نفسها بمعاملات أصغر</li>
+  <li><strong>التقارب:</strong> يجب أن نصل إلى شرط الإيقاف في النهاية</li>
+</ol>`,
+      code: `#include <bits/stdc++.h>
+using namespace std;
+
+// حساب المضروب n!
+int factorial(int n) {
+    // شرط الإيقاف
+    if (n <= 1) {
+        return 1;
+    }
+    // الاستدعاء الذاتي
+    return n * factorial(n - 1);
+}
+
+// حساب 2^n
+int power(int base, int exp) {
+    if (exp == 0) return 1;
+    return base * power(base, exp - 1);
+}
+
+// البحث عن عنصر في مصفوفة
+int search(vector<int>& arr, int target, int index) {
+    // شرط إيقاف 1: وجدنا العنصر
+    if (arr[index] == target) return index;
+    
+    // شرط إيقاف 2: انتهينا من المصفوفة
+    if (index == arr.size() - 1) return -1;
+    
+    // استدعاء ذاتي للعنصر التالي
+    return search(arr, target, index + 1);
+}
+
+int main() {
+    cout << "5! = " << factorial(5) << endl;      // 120
+    cout << "2^5 = " << power(2, 5) << endl;      // 32
+    
+    vector<int> arr = {1, 2, 3, 4, 5};
+    cout << "موقع 3: " << search(arr, 3, 0) << endl; // 2
+    
+    return 0;
+}`,
+      note: "الدوال العودية قوية لكن قد تكون بطيئة. استخدم الدوال التكرارية (loops) عندما تستطيع.",
+      quiz: { q: "ما هو شرط الإيقاف (Base Case)؟", choices: ["شرط يبدأ الاستدعاء", "شرط ينهي الاستدعاء الذاتي", "شرط يزيد العدد"], answer: 1 }
+    }}
+  ]},
+  { section: "البرمجة التنافسية", icon: "🧠", items: [
+    { id: "cp-intro", title: "ما هي البرمجة التنافسية؟", content: {
+      body: `<p>البرمجة التنافسية هي رياضة ذهنية تعتمد على حل مسائل خوارزمية في وقت محدود. تُنمّي مهارات:</p>
+<ul><li>التفكير المنطقي والتحليلي</li><li>تصميم الخوارزميات</li><li>كتابة كود سريع وصحيح</li><li>إدارة الوقت</li></ul>
+<p>أشهر المسابقات: ICPC، IOI، Google Code Jam، Codeforces Rounds</p>`,
+      code: `// القالب الأساسي للمسابقات
+#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios_base::sync_with_stdio(false);
+    cin.tie(NULL);
+    
+    int t;
+    cin >> t;
+    while (t--) {
+        // حل كل حالة اختبار
+    }
+    return 0;
+}`,
+      note: "ابدأ بمسائل سهلة (800-1000 على Codeforces) ثم ارفع المستوى تدريجياً.",
+      quiz: { q: "ما أول شيء نضيفه في برنامج المسابقة لتسريع الأداء؟", choices: ["#include <math.h>", "ios_base::sync_with_stdio(false)", "return 0"], answer: 1 }
+    }},
+  ]},
+];
+
+// Flatten lessons for navigation
+let allLessons = [];
+lessons.forEach(sec => sec.items.forEach(item => allLessons.push(item)));
+
+let currentLessonId = null;
+let currentData = allLessons;
+
+const defaultConfig = {
+  site_title: "مسار البرمجة التنافسية",
+  site_description: "تعلم البرمجة خطوة بخطوة بأسلوب بسيط ومناسب للمسابقات",
+  background_color: "#0b1120",
+  surface_color: "#131d33",
+  text_color: "#e2e8f0",
+  primary_color: "#3b82f6",
+  secondary_color: "#1e3a5f",
+  font_family: "Noto Kufi Arabic",
+  font_size: 16
+};
+
+// ============ SIDEBAR ============
+function buildSidebar(filter = "") {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  lessons.forEach(sec => {
+    const filtered = sec.items.filter(i => i.title.includes(filter) || sec.section.includes(filter));
+    if (filtered.length === 0 && filter) return;
+    const sDiv = document.createElement('div');
+    sDiv.className = 'mb-4';
+    sDiv.innerHTML = `<div class="flex items-center gap-2 px-3 py-2 text-xs font-bold text-gray-400 uppercase tracking-wider">${sec.icon} ${sec.section}</div>`;
+    (filter ? filtered : sec.items).forEach(item => {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.className = `sidebar-link block px-4 py-2 text-sm rounded-lg transition-colors ${currentLessonId === item.id ? 'active' : 'text-gray-400'}`;
+      a.textContent = item.title;
+      a.onclick = (e) => { e.preventDefault(); showLesson(item.id); if(window.innerWidth < 1024) toggleSidebar(); };
+      sDiv.appendChild(a);
+    });
+    nav.appendChild(sDiv);
+  });
+}
+
+// ============ RENDER ============
+function showHome() {
+  currentLessonId = null;
+  buildSidebar();
+  const main = document.getElementById('main-content');
+  const cfg = window.elementSdk?.config || defaultConfig;
+  const recentLessons = allLessons.slice(0, 6);
+  main.innerHTML = `
+    <div class="fade-in max-w-3xl mx-auto text-center py-12">
+      <div class="text-6xl mb-6">⚡</div>
+      <h1 id="home-title" class="text-3xl sm:text-4xl font-extrabold text-blue-400 mb-4">${cfg.site_title || defaultConfig.site_title}</h1>
+      <p id="home-desc" class="text-lg text-gray-400 mb-8 leading-relaxed">${cfg.site_description || defaultConfig.site_description}</p>
+      <button onclick="showLesson('hello')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-8 py-3 rounded-xl text-lg transition-colors">🚀 ابدأ التعلم</button>
+      <div class="mt-16 text-right">
+        <h2 class="text-xl font-bold text-gray-300 mb-6">📚 أحدث الدروس</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          ${recentLessons.map(l => `<a href="#" onclick="event.preventDefault();showLesson('${l.id}')" class="block bg-[#131d33] border border-[#1e3050] rounded-xl p-4 hover:border-blue-500/50 transition text-right">
+            <h3 class="font-bold text-blue-400 mb-1">${l.title}</h3>
+            <p class="text-xs text-gray-500">اضغط للبدء</p>
+          </a>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function showLesson(id) {
+  const idx = allLessons.findIndex(l => l.id === id);
+  if (idx === -1) return;
+  currentLessonId = id;
+  const lesson = allLessons[idx];
+  const c = lesson.content;
+  buildSidebar();
+
+  const prevLesson = idx > 0 ? allLessons[idx - 1] : null;
+  const nextLesson = idx < allLessons.length - 1 ? allLessons[idx + 1] : null;
+
+  const main = document.getElementById('main-content');
+  main.scrollTop = 0;
+  
+  let quizHtml = '';
+  if (c.quiz) {
+    quizHtml = `<div class="quiz-box rounded-xl p-5 mt-8">
+      <h3 class="font-bold text-emerald-400 mb-3 flex items-center gap-2"><i data-lucide="help-circle" class="w-5 h-5"></i> اختبر نفسك</h3>
+      <p class="mb-4">${c.quiz.q}</p>
+      <div class="flex flex-col gap-2" id="quiz-choices">
+        ${c.quiz.choices.map((ch, i) => `<button onclick="checkQuiz(${i}, ${c.quiz.answer})" class="quiz-btn text-right bg-[#1a2d45] hover:bg-[#234060] border border-[#2a4a6b] px-4 py-2.5 rounded-lg transition-colors text-sm">${ch}</button>`).join('')}
+      </div>
+      <div id="quiz-result" class="mt-3 text-sm font-bold hidden"></div>
+    </div>`;
+  }
+
+  let linkHtml = c.link ? `<a href="${c.link}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-[#1a2d45] hover:bg-[#234060] border border-[#2a4a6b] px-4 py-2 rounded-lg text-sm text-blue-400 transition-colors mt-4"><i data-lucide="external-link" class="w-4 h-4"></i> حل المسألة على المنصة</a>` : '';
+
+  main.innerHTML = `
+    <article class="fade-in max-w-3xl mx-auto">
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-6">${lesson.title}</h1>
+      <div class="prose-content text-gray-300 leading-loose text-base">${c.body}</div>
+      <div class="code-block bg-[#0d1117] border border-[#1e3050] rounded-xl mt-6 overflow-hidden">
+        <div class="flex items-center justify-between bg-[#161b22] px-4 py-2 border-b border-[#1e3050]">
+          <span class="text-xs text-gray-500 font-mono">C++</span>
+          <button onclick="copyCode(this)" class="flex items-center gap-1 text-xs text-gray-400 hover:text-blue-400 transition"><i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ</button>
+        </div>
+        <pre class="p-4 overflow-x-auto text-sm font-mono text-green-300 leading-relaxed"><code>${escapeHtml(c.code)}</code></pre>
+      </div>
+      ${linkHtml}
+      ${c.body2 ? `<div class="prose-content text-gray-300 leading-loose text-base mt-6">${c.body2}</div>` : ''}
+      ${c.note ? `<div class="note-box rounded-xl p-5 mt-6"><h3 class="font-bold text-amber-400 mb-2 flex items-center gap-2"><i data-lucide="lightbulb" class="w-5 h-5"></i> ملاحظة</h3><p class="text-gray-300 text-sm leading-relaxed">${c.note}</p></div>` : ''}
+      ${quizHtml}
+      <div class="flex justify-between items-center mt-10 pt-6 border-t border-[#1e3050]">
+        ${prevLesson ? `<button onclick="showLesson('${prevLesson.id}')" class="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition"><i data-lucide="arrow-right" class="w-5 h-5"></i> ${prevLesson.title}</button>` : '<span></span>'}
+        ${nextLesson ? `<button onclick="showLesson('${nextLesson.id}')" class="flex items-center gap-2 text-blue-400 hover:text-blue-300 transition">${nextLesson.title} <i data-lucide="arrow-left" class="w-5 h-5"></i></button>` : '<span></span>'}
+      </div>
+    </article>`;
+  lucide.createIcons();
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i> تم النسخ';
+    lucide.createIcons();
+    setTimeout(() => { btn.innerHTML = '<i data-lucide="copy" class="w-3.5 h-3.5"></i> نسخ'; lucide.createIcons(); }, 2000);
+  });
+}
+
+function checkQuiz(selected, correct) {
+  const btns = document.querySelectorAll('.quiz-btn');
+  const result = document.getElementById('quiz-result');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('!bg-emerald-800', '!border-emerald-500');
+    else if (i === selected && i !== correct) b.classList.add('!bg-red-900', '!border-red-500');
+  });
+  result.classList.remove('hidden');
+  result.textContent = selected === correct ? '✅ إجابة صحيحة! أحسنت' : '❌ إجابة خاطئة، حاول مراجعة الدرس';
+  result.className = `mt-3 text-sm font-bold ${selected === correct ? 'text-emerald-400' : 'text-red-400'}`;
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('translate-x-full');
+  sb.classList.toggle('translate-x-0');
+  ov.classList.toggle('hidden');
+}
+
+// Search
+document.getElementById('search-input')?.addEventListener('input', (e) => {
+  buildSidebar(e.target.value);
+});
+
+document.getElementById('menu-toggle').addEventListener('click', toggleSidebar);
+
+// ============ SDK INIT ============
+function applyConfig(config) {
+  const c = { ...defaultConfig, ...config };
+  document.getElementById('header-title').textContent = c.site_title;
+  document.body.style.backgroundColor = c.background_color;
+  document.body.style.color = c.text_color;
+  document.body.style.fontFamily = `${c.font_family}, Noto Kufi Arabic, sans-serif`;
+  
+  if (!currentLessonId) {
+    const ht = document.getElementById('home-title');
+    const hd = document.getElementById('home-desc');
+    if (ht) ht.textContent = c.site_title;
+    if (hd) hd.textContent = c.site_description;
+  }
+}
+
+window.elementSdk.init({
+  defaultConfig,
+  onConfigChange: async (config) => applyConfig(config),
+  mapToCapabilities: (config) => ({
+    recolorables: [
+      { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+      { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+      { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+      { get: () => config.primary_color || defaultConfig.primary_color, set: (v) => { config.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }},
+      { get: () => config.secondary_color || defaultConfig.secondary_color, set: (v) => { config.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }}
+    ],
+    borderables: [],
+    fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }},
+    fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }}
+  }),
+  mapToEditPanelValues: (config) => new Map([
+    ["site_title", config.site_title || defaultConfig.site_title],
+    ["site_description", config.site_description || defaultConfig.site_description]
+  ])
+});
+
+// Initial render
+showHome();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f16ba7723ece19e',t:'MTc3NzA1MDY5OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
